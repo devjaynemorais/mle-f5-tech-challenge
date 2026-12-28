@@ -35,8 +35,8 @@ drift-simulate:
 drift-report:
 	$(PY) -m src.drift.report
 
-api:
-	uvicorn src.api.main:app --reload --port 8000
+api: $(VENV_PY)
+	$(VENV_PY) -m uvicorn src.api.main:app --reload --port 8000
 
 up:
 	docker compose up --build
