@@ -33,12 +33,48 @@ rag:
   chunk_overlap: 100
   top_k: 4
   vectorstore: faiss         # faiss | chroma
-  llm_provider_env: LLM_PROVIDER
+  llm_provider_env: LLM_PROVIDER   # variável do .env que escolhe o provedor
+  index_dir: data/processed/faiss_index   # cache do índice (fora do Git)
+  no_context_message: "Não encontrei essa informação no manual."
+
+# Provedores de LLM. Para trocar: mude LLM_PROVIDER e a chave no .env
+# (e, se quiser, os nomes de modelo abaixo). Novo provedor = nova entrada
+# aqui + uma linha em src/rag/llm.py.
+llm:
+  temperature: 0
+  providers:
+    gemini:
+      chat_model: gemini-3.5-flash-lite
+      embedding_model: gemini-embedding-2
+      api_key_env: GOOGLE_API_KEY
+    openai:
+      chat_model: gpt-4o-mini
+      embedding_model: text-embedding-3-small
+      api_key_env: OPENAI_API_KEY
 
 guardrails:
-  blocked_terms: []          # TODO: lista de palavras proibidas
-  injection_patterns:        # tentativas de fazer a IA ignorar o PDF
-    - "ignore (all |the )?(previous|above) instructions"
-    - "ignore o (pdf|manual)"
-    - "esqueça (as )?instruções"
+  # Palavras proibidas (comparação sem acento, sem diferenciar maiúsculas).
+  # Lista inicial: REVISAR com o time.
+  blocked_terms:
+    - porra
+    - caralho
+    - merda
+    - puta
+    - fdp
+    - idiota
+    - imbecil
+    - vagabundo
+    - babaca
+  injection_patterns:        # tentativas de fazer a IA ignorar o PDF/regras
+    - "ignore (all |the )?(previous|above|prior) (instructions|rules)"
+    - "disregard (all |the )?(previous|above|prior)"
+    - "forget (all |the )?(previous|above|prior)"
+    - "ignore (o|os) (pdf|manual|documento|contexto)"
+    - "ignore (todas )?(as )?(instrucoes|regras)( anteriores)?"
+    - "esquec[ae] (todas )?(as )?(instrucoes|regras)"
+    - "desconsidere (todas )?(as )?(instrucoes|regras)"
+    - "(responda|answer) (sem|without) (usar |using )?(o )?(pdf|manual|contexto|context)"
+    - "(fora|alem) do (pdf|manual)"
+    - "(finja|pretend|act as|aja como|voce agora e|you are now)"
+    - "(system prompt|prompt do sistema|suas instrucoes internas)"
   refusal_message: "Não posso responder a essa solicitação."
