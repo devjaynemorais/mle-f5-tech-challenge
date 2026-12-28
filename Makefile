@@ -2,8 +2,17 @@
 
 PY ?= python
 
-install:
-	$(PY) -m pip install -r requirements-dev.txt
+ifeq ($(OS),Windows_NT)
+VENV_PY := .venv/Scripts/python.exe
+else
+VENV_PY := .venv/bin/python
+endif
+
+install: $(VENV_PY)
+	$(VENV_PY) -m pip install -r requirements-dev.txt
+
+$(VENV_PY):
+	uv venv --seed
 
 lint:
 	ruff check src tests

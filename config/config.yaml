@@ -1,19 +1,28 @@
 # Configuração do experimento (sem segredos; esses ficam no .env).
 paths:
-  raw_data: data/raw/tickets.csv     # TODO: depende do dataset escolhido
+  raw_data: data/raw/tickets.csv
   processed_dir: data/processed
   model: models/artifacts/ticket_classifier.joblib
   manuals_dir: data/manuals
   reports_dir: reports
 
 classifier:
-  text_column: text          # TODO: ajustar ao dataset escolhido
-  target_column: category    # TODO: ajustar ao dataset escolhido
+  text_column: texto_original
+  target_column: queue
   test_size: 0.2
   seed: 42
+  tfidf:
+    ngram_range: [1, 2]
+    min_df: 2
+    max_features: 20000
+  logistic_regression:
+    class_weight: balanced
+    max_iter: 1000
 
 mlflow:
   experiment_name: ticket-triage
+  tracking_uri: http://127.0.0.1:5000
+  run_name: baseline-full-dataset-tfidf-logreg
 
 validation:
   min_text_length: 1
